@@ -1,5 +1,5 @@
-# Started by hand: shows what the staging site serves and what is in the
-# staging FTP folder, to track down deploy problems. Changes nothing.
+# Started by hand: shows what staging.ridgerat.com serves right now (status,
+# cache headers, whether pages link to old pages). Changes nothing.
 name: Check staging
 
 on:
@@ -19,15 +19,3 @@ jobs:
             echo "Features links on page: $(grep -c 'features/' page.html || true)"
             echo "noindex meta on page: $(grep -c 'noindex, nofollow' page.html || true)"
           done
-      - name: What the staging FTP login sees
-        env:
-          SERVER: ${{ secrets.FTP_SERVER }}
-          USER: ${{ secrets.STAGING_FTP_USERNAME }}
-          PASS: ${{ secrets.STAGING_FTP_PASSWORD }}
-        run: |
-          for d in "" "about/" "rrstaging/" "features/"; do
-            echo "=== FTP /$d"
-            curl -sS --ssl-reqd --list-only -u "$USER:$PASS" "ftp://$SERVER/$d" 2>&1 || echo "(failed)"
-          done
-          echo "=== FTP /about/index.html: Features links"
-          curl -sS --ssl-reqd -u "$USER:$PASS" "ftp://$SERVER/about/index.html" 2>&1 | grep -c 'features/' || true
