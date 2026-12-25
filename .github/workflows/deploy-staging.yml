@@ -1,0 +1,52 @@
+# Copies the site to the staging address (staging.ridgerat.com) on every push
+# to main. Search engines are told to stay away from staging.
+name: Deploy to staging
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # This repo is public, so GitHub-hosted jobs cost no Actions minutes.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      # Until the FTP logins are added as repo secrets, skip the upload
+      # quietly instead of failing.
+      - name: Check the FTP logins are set
+        id: ready
+        env:
+          SERVER: ${{ secrets.FTP_SERVER }}
+          USER: ${{ secrets.STAGING_FTP_USERNAME }}
+        run: |
+          if [ -n "$SERVER" ] && [ -n "$USER" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "FTP secrets not set yet, skipping the upload."; fi
+
+      - name: Keep search engines off staging
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          printf 'User-agent: *\nDisallow: /\n' > site/robots.txt
+          printf '\n<IfModule mod_headers.c>\n  Header always set X-Robots-Tag "noindex, nofollow"\n</IfModule>\n' >> site/.htaccess
+
+      - name: Upload to InMotion (FTPS)
+        if: steps.ready.outputs.ok == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.STAGING_FTP_USERNAME }}
+          password: ${{ secrets.STAGING_FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./site/
+          server-dir: ./
+          exclude: |
+            **/.git*
+            **/.git*/**
+            README.md
+            private/waitlist.php

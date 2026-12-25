@@ -1,0 +1,37 @@
+# RidgeRat website: redirects, error page and caching.
+ErrorDocument 404 /404.html
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# ridgerat.app (and www.ridgerat.app) go to the main site, ridgerat.com.
+RewriteCond %{HTTP_HOST} ^(www\.)?ridgerat\.app$ [NC]
+RewriteRule ^ https://ridgerat.com%{REQUEST_URI} [R=301,L]
+
+# www.ridgerat.com goes to ridgerat.com.
+RewriteCond %{HTTP_HOST} ^www\.ridgerat\.com$ [NC]
+RewriteRule ^ https://ridgerat.com%{REQUEST_URI} [R=301,L]
+
+# Always use https (the padlock).
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+# Pages always load fresh; pictures, fonts and styles may be kept a week.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|xml|txt)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(css|js|jpg|png|svg|woff2)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Never serve this repo's notes if one is ever uploaded by mistake.
+<FilesMatch "^(README\.md|\.git.*)$">
+  Require all denied
+</FilesMatch>
