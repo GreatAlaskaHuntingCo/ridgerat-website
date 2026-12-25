@@ -351,7 +351,6 @@ textarea { min-height: 160px; resize: vertical; }
 @media (max-width: 960px) {
   .hero-grid, .split, .waitlist, .contact-grid { grid-template-columns: minmax(0, 1fr); }
   .hero { padding: 48px 0 72px; }
-  .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .phone { transform: none; }
   .waitlist { padding: 40px 32px; }
   .footer-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }

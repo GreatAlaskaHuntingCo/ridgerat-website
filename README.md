@@ -12,14 +12,13 @@ Plain HTML and CSS with a few lines of JavaScript. No build step: the files in
 | Page | Address | File |
 |---|---|---|
 | Home | `/` | `site/index.html` |
-| Features | `/features/` | `site/features/index.html` |
 | About | `/about/` | `site/about/index.html` |
 | Contact | `/contact/` | `site/contact/index.html` |
 | Privacy policy | `/privacy/` | `site/privacy/index.html` |
 | Affiliate disclosure | `/affiliate-disclosure/` | `site/affiliate-disclosure/index.html` |
 | Not found | any wrong address | `site/404.html` |
 
-The header and footer are written out in every page. Change one, change all 7.
+The header and footer are written out in every page. Change one, change all 6.
 
 Other files: `assets/css/style.css` (all styling; colors at the top match the
 app's own), `assets/js/main.js` (phone menu and forms), `assets/fonts/`
@@ -50,14 +49,13 @@ The addresses are set at the top of each PHP file. `hello@ridgerat.com` must
 exist in cPanel (a mailbox or a forwarder) before the forms are switched on.
 
 After changing `main.js` or `style.css`, raise the `?v=` number on their lines
-in all 7 pages so browsers load the new copy.
+in all 6 pages so browsers load the new copy.
 
 ## Placeholders until brand identity v1
 
 The green ridge mark, the wordmark, the fonts and the share picture
 (`og-image.jpg`) are stand-ins. Swap them when the logo is done. The photo is
-the sheep camp photo from the Great Alaska Hunting Company site. The phone on
-the home page is drawn in HTML; it can be replaced with real app screenshots.
+the sheep camp photo from the Great Alaska Hunting Company site. The site is kept short on purpose, to tell competitors little before launch.
 
 ## Search engines
 
@@ -68,7 +66,7 @@ reviewers) can still open every page. `robots.txt` doesn't block crawling,
 because a blocked page can't be told "noindex" and may still be listed.
 
 To let search engines in later: delete the KEEP OUT OF SEARCH RESULTS block in
-`site/.htaccess`, delete the `<meta name="robots">` line in all 7 pages, and
+`site/.htaccess`, delete the `<meta name="robots">` line in all 6 pages, and
 add a `sitemap.xml` back.
 
 ## Deploying
