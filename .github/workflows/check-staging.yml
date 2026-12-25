@@ -1,21 +1,35 @@
-# Started by hand: shows what staging.ridgerat.com serves right now (status,
-# cache headers, whether pages link to old pages). Changes nothing.
-name: Check staging
+# Started by hand: shows what a RidgeRat address serves right now (status,
+# cache headers, whether pages link to old pages), and where ridgerat.app
+# and www send visitors. Changes nothing.
+name: Check site
 
 on:
   workflow_dispatch:
+    inputs:
+      host:
+        description: "Address to check"
+        default: staging.ridgerat.com
+        required: true
 
 jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      UA: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
+      HOST: ${{ inputs.host }}
     steps:
-      - name: What the web address serves
+      - name: What the address serves
         run: |
-          for p in / /about/ /contact/ /features/; do
-            echo "=== https://staging.ridgerat.com$p"
-            curl -s -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36" -o page.html -D headers.txt "https://staging.ridgerat.com$p" || true
-            head -1 headers.txt; grep -iE '^(last-modified|x-.*cache.*|cache-control|server|x-robots-tag):' headers.txt || true
-            echo "Features links on page: $(grep -c 'features/' page.html || true)"
-            echo "noindex meta on page: $(grep -c 'noindex, nofollow' page.html || true)"
+          for p in / /about/ /contact/ /privacy/ /affiliate-disclosure/ /features/; do
+            echo "=== https://$HOST$p"
+            curl -s -A "$UA" -o page.html -D headers.txt "https://$HOST$p" || true
+            head -1 headers.txt; grep -iE '^(last-modified|x-proxy-cache|x-robots-tag):' headers.txt || true
+            echo "Features links: $(grep -c 'features/' page.html || true)  noindex meta: $(grep -c 'noindex, nofollow' page.html || true)  RidgeRat title: $(grep -c '<title>.*RidgeRat' page.html || true)"
+          done
+      - name: Where the other addresses send visitors
+        run: |
+          for u in http://ridgerat.com/ https://www.ridgerat.com/ https://ridgerat.app/ http://ridgerat.app/about/; do
+            echo "=== $u"
+            curl -s -A "$UA" -o /dev/null -w "status %{http_code} -> %{redirect_url}\n" "$u" || echo "(no answer)"
           done
