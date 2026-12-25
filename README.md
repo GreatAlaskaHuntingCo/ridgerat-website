@@ -24,7 +24,7 @@ The header and footer are written out in every page. Change one, change all 7.
 Other files: `assets/css/style.css` (all styling; colors at the top match the
 app's own), `assets/js/main.js` (phone menu and forms), `assets/fonts/`
 (Archivo and Inter, kept on our own hosting so no visitor data goes to Google),
-`assets/img/`, `.htaccess` (redirects and caching), `robots.txt`, `sitemap.xml`.
+`assets/img/`, `.htaccess` (redirects, caching, search engine block), `robots.txt`.
 
 ## Main domain
 
@@ -59,12 +59,23 @@ The green ridge mark, the wordmark, the fonts and the share picture
 the sheep camp photo from the Great Alaska Hunting Company site. The phone on
 the home page is drawn in HTML; it can be replaced with real app screenshots.
 
+## Search engines
+
+For now the site is kept out of search results on purpose: every page has
+`<meta name="robots" content="noindex, nofollow">` and `.htaccess` sends the
+same as an `X-Robots-Tag` header. People with the address (like affiliate
+reviewers) can still open every page. `robots.txt` doesn't block crawling,
+because a blocked page can't be told "noindex" and may still be listed.
+
+To let search engines in later: delete the KEEP OUT OF SEARCH RESULTS block in
+`site/.htaccess`, delete the `<meta name="robots">` line in all 7 pages, and
+add a `sitemap.xml` back.
+
 ## Deploying
 
 Two GitHub Actions in `.github/workflows/` copy `site/` to InMotion over FTPS:
 
-- `deploy-staging.yml`: every push to `main` goes to `staging.ridgerat.com`
-  (search engines blocked there).
+- `deploy-staging.yml`: every push to `main` goes to `staging.ridgerat.com`.
 - `deploy-live.yml`: only when started by hand, to `ridgerat.com`.
 
 Secrets the repo needs (Settings > Secrets and variables > Actions):
