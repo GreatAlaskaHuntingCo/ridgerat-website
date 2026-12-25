@@ -14,7 +14,7 @@ jobs:
         run: |
           for p in / /about/ /contact/ /features/; do
             echo "=== https://staging.ridgerat.com$p"
-            curl -s -o page.html -D headers.txt "https://staging.ridgerat.com$p?nocache=$RANDOM" || true
+            curl -s -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36" -o page.html -D headers.txt "https://staging.ridgerat.com$p" || true
             head -1 headers.txt; grep -iE '^(last-modified|x-.*cache.*|cache-control|server|x-robots-tag):' headers.txt || true
             echo "Features links on page: $(grep -c 'features/' page.html || true)"
             echo "noindex meta on page: $(grep -c 'noindex, nofollow' page.html || true)"
@@ -27,7 +27,7 @@ jobs:
         run: |
           for d in "" "about/" "rrstaging/" "features/"; do
             echo "=== FTP /$d"
-            curl -s --ssl-reqd --list-only -u "$USER:$PASS" "ftp://$SERVER/$d" || echo "(not there)"
+            curl -sS --ssl-reqd --list-only -u "$USER:$PASS" "ftp://$SERVER/$d" 2>&1 || echo "(failed)"
           done
           echo "=== FTP /about/index.html: Features links"
-          curl -s --ssl-reqd -u "$USER:$PASS" "ftp://$SERVER/about/index.html" | grep -c 'features/' || true
+          curl -sS --ssl-reqd -u "$USER:$PASS" "ftp://$SERVER/about/index.html" 2>&1 | grep -c 'features/' || true
