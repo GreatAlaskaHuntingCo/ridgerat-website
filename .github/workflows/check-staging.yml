@@ -1,0 +1,33 @@
+# Started by hand: shows what the staging site serves and what is in the
+# staging FTP folder, to track down deploy problems. Changes nothing.
+name: Check staging
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: What the web address serves
+        run: |
+          for p in / /about/ /contact/ /features/; do
+            echo "=== https://staging.ridgerat.com$p"
+            curl -s -o page.html -D headers.txt "https://staging.ridgerat.com$p?nocache=$RANDOM" || true
+            head -1 headers.txt; grep -iE '^(last-modified|x-.*cache.*|cache-control|server|x-robots-tag):' headers.txt || true
+            echo "Features links on page: $(grep -c 'features/' page.html || true)"
+            echo "noindex meta on page: $(grep -c 'noindex, nofollow' page.html || true)"
+          done
+      - name: What the staging FTP login sees
+        env:
+          SERVER: ${{ secrets.FTP_SERVER }}
+          USER: ${{ secrets.STAGING_FTP_USERNAME }}
+          PASS: ${{ secrets.STAGING_FTP_PASSWORD }}
+        run: |
+          for d in "" "about/" "rrstaging/" "features/"; do
+            echo "=== FTP /$d"
+            curl -s --ssl-reqd --list-only -u "$USER:$PASS" "ftp://$SERVER/$d" || echo "(not there)"
+          done
+          echo "=== FTP /about/index.html: Features links"
+          curl -s --ssl-reqd -u "$USER:$PASS" "ftp://$SERVER/about/index.html" | grep -c 'features/' || true
